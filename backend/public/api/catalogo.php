@@ -1,27 +1,34 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../../lib/canciones_prueba.php';
+require __DIR__ . '/../../lib/catalogo.php';
 
-// Toda respuesta de esta ruta es JSON.
 header('Content-Type: application/json; charset=utf-8');
 
-// Esta ruta SOLO responde a GET. Cualquier otro método → 405.
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
-    header('Allow: GET');
-    echo json_encode([
-        'ok'    => false,
-        'error' => ['code' => 'metodo_no_permitido', 'message' => 'Usa GET.'],
-    ], JSON_UNESCAPED_UNICODE);
+function responder(int $codigo, array $cuerpo): never
+{
+    http_response_code($codigo);
+    echo json_encode($cuerpo, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// Caso correcto: devolvemos la lista con el contrato {ok:true, data:[...]}.
-$canciones = cancionesDePrueba();
+// Solo GET.
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    header('Allow: GET');
+    responder(405, [
+        'ok'    => false,
+        'error' => ['code' => 'metodo_no_permitido', 'message' => 'Usa GET.'],
+    ]);
+}
 
-http_response_code(200);
-echo json_encode([
-    'ok'   => true,
-    'data' => $canciones,
-], JSON_UNESCAPED_UNICODE);
+try {
+    $canciones = leerCatalogoSupabase();
+} catch (RuntimeException $e) {
+    // El mensaje de la excepción ya es seguro (sin URL ni clave).
+    responder(503, [
+        'ok'    => false,
+        'error' => ['code' => 'catalogo_no_disponible', 'message' => $e->getMessage()],
+    ]);
+}
+
+responder(200, ['ok' => true, 'data' => $canciones]);
