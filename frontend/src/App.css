@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; }
+.carton { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; max-width: 540px; }
+.casilla { border: 2px solid #4b5563; border-radius: 10px; padding: 0.75rem; min-height: 90px; }
+.titulo { font-weight: bold; }
+.artista { color: #6b7280; font-size: 0.9rem; }
+.meta { margin-top: 0.4rem; font-size: 0.8rem; color: #2563eb; }
