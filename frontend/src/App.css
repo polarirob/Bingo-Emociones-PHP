@@ -4,3 +4,6 @@ body { font-family: system-ui, sans-serif; margin: 2rem; }
 .titulo { font-weight: bold; }
 .artista { color: #6b7280; font-size: 0.9rem; }
 .meta { margin-top: 0.4rem; font-size: 0.8rem; color: #2563eb; }
+button.casilla { text-align: left; cursor: pointer; }
+.casilla.marcada { background: #d1fae5; border-color: #059669; }
+.casilla:disabled { opacity: .75; cursor: not-allowed; }
